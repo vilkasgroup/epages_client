@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+permissions:
+  contents: read
+
+# The API tests write to one shared test shop, so runs must not overlap.
+concurrency:
+  group: ci-${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      HAVE_SHOP_SECRETS: ${{ secrets.EPAGES_API_URL != '' && secrets.EPAGES_API_TOKEN != '' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tox
+        run: python -m pip install --upgrade tox
+
+      # The data object tests need no network, but the test base class skips
+      # everything unless both variables are set, so give them placeholders.
+      - name: Data object tests
+        env:
+          EPAGES_API_URL: http://localhost.invalid/
+          EPAGES_API_TOKEN: placeholder
+        run: tox -e py312 -- tests/test_dataobject_*.py
+
+      # Runs only when the repository secrets are configured. These tests
+      # create and change data in the shop the secrets point to.
+      - name: API tests against the test shop
+        if: env.HAVE_SHOP_SECRETS == 'true'
+        env:
+          EPAGES_API_URL: ${{ secrets.EPAGES_API_URL }}
+          EPAGES_API_TOKEN: ${{ secrets.EPAGES_API_TOKEN }}
+        run: tox -e py312 -- --ignore-glob='tests/test_dataobject_*.py'
