@@ -13,7 +13,8 @@ with open('HISTORY.rst') as history_file:
 
 requirements = [
     "requests",
-    "validators"
+    "validators",
+    "six"
 ]
 
 setup_requirements = [
