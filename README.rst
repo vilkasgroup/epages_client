@@ -6,8 +6,8 @@ ePages Client
 .. image:: https://img.shields.io/pypi/v/epages_client.svg
         :target: https://pypi.python.org/pypi/epages_client
 
-.. image:: https://img.shields.io/travis/vilkasgroup/epages_client.svg
-        :target: https://travis-ci.org/vilkasgroup/epages_client
+.. image:: https://github.com/vilkasgroup/epages_client/actions/workflows/ci.yml/badge.svg
+        :target: https://github.com/vilkasgroup/epages_client/actions/workflows/ci.yml
 
 .. image:: https://readthedocs.org/projects/epages-client/badge/?version=latest
         :target: https://epages-client.readthedocs.io/en/latest/?badge=latest
