@@ -215,9 +215,18 @@ class TestProductMethods(BaseUnitTest):
             print("Category file couldn't be opened.")
 
     def test_006_add_product_no_object(self):
+        # The shop accepts a product without data: it creates an invisible
+        # product and generates the product number itself.
 
-        with self.assertRaises(RuntimeError) as e:
-            response = self.client.add_product(self.params)
+        response = self.client.add_product(self.params)
+
+        self.assertEqual(isinstance(response, dict), True)
+        self.assertTrue(response["productId"])
+        self.assertTrue(response["productNumber"])
+
+        # Delete the product so the test leaves nothing in the shop
+        self.params["param1"] = response["productId"]
+        self.client.delete_product(self.params)
 
     def test_007_add_product_invalid_object(self):
 
